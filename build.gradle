@@ -104,3 +104,44 @@ assets {
     minifyCss = true
     skipNonDigests = true
 }
+
+test {
+    useJUnitPlatform()
+}
+
+sourceSets {
+    integrationTest {
+        groovy.srcDir file('src/test/integration/groovy')
+        resources.srcDir file('src/integration/resources')
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+    functionalTest {
+        groovy.srcDir file('src/test/functional/groovy')
+        resources.srcDir file('src/test/functional/resources')
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
+task functionalTest(type: Test) {
+    description = "Runs the functional tests."
+    group = "verification"
+    testClassesDirs = sourceSets.functionalTest.output.classesDirs
+    classpath = sourceSets.functionalTest.runtimeClasspath
+    shouldRunAfter test // so unit tests run first
+    // baseUrl = "http://localhost:8080/"
+
+    useJUnitPlatform()
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams = true
+    }
+
+    reports {
+        html.required = true
+        junitXml.required = true
+    }
+}

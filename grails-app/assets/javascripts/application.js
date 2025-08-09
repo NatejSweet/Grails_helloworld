@@ -59,6 +59,7 @@ function createSavedNumber(value, index) {
 
     let deleteButton = document.createElement('button');
     deleteButton.innerText = "Delete";
+    deleteButton.id = `delBtn_${index}`
     deleteButton.onclick = function() {
         deleteSavedNumber(index);
     };

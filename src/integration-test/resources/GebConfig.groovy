@@ -4,6 +4,8 @@ import org.openqa.selenium.firefox.FirefoxDriver
 import org.openqa.selenium.firefox.FirefoxOptions
 import org.openqa.selenium.safari.SafariDriver
 
+baseUrl = "http://localhost:8080"
+
 environments {
 
     // You need to configure in Safari -> Develop -> Allowed Remote Automation
