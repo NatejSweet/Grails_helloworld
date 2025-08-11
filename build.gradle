@@ -112,13 +112,19 @@ test {
 sourceSets {
     integrationTest {
         groovy.srcDir file('src/test/integration/groovy')
-        resources.srcDir file('src/integration/resources')
+        resources.srcDir file('src/test/resources')
         compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
         runtimeClasspath += output + compileClasspath
     }
     functionalTest {
         groovy.srcDir file('src/test/functional/groovy')
-        resources.srcDir file('src/test/functional/resources')
+        resources.srcDir file('src/test/resources')
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+    unitTest {
+        groovy.srcDir file('src/test/unit/groovy')
+        resources.srcDir file('src/tests/resources')
         compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
         runtimeClasspath += output + compileClasspath
     }

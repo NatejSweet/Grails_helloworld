@@ -9,46 +9,68 @@
 //= require popper.min
 //= require bootstrap
 //= require_self
-
 let savedNumbers = [];
 function incrementCounter() {
     let count = document.getElementById("count");
     if (count) {
-        let currentValue = parseInt(count.innerText, 10);
-        if (!isNaN(currentValue)) {
-            count.innerText = currentValue + 1;
-        } else {
-            console.error("Counter value is not a number");
-        }
+        fetch('/number/increment', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (typeof data.count !== 'undefined') {
+                    count.innerText = data.count;
+                }
+            })
+            .catch(error => {
+                console.error('Error incrementing counter:', error);
+            });
     }
 }
 
 function decrementCounter(){
     let count = document.getElementById("count");
-    if (count) {
-        let currentValue = parseInt(count.innerText, 10);
-        if (!isNaN(currentValue)){
-            count.innerText= currentValue - 1;
-        }
-
+    if (count){
+        fetch('/number/decrement', {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (typeof data.count !== 'undefined') {
+                    count.innerText = data.count;
+                }
+            })
+            .catch(error => {
+                console.error('Error decrementing counter:', error);
+            })
     }
 }
 
 function clearCounter() {
     let count = document.getElementById("count");
-    if (count) {
-        count.innerText = "0";
+    if (count){
+        fetch('/number/clear', {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (typeof data.count !== 'undefined') {
+                    count.innerText = data.count;
+                }
+            })
+            .catch(error => {
+                console.error('Error decrementing counter:', error);
+            })
     }
 }
 
 function saveNumber() {
     let count = document.getElementById("count");
-    if (count) {
-        currentValue = parseInt(count.innerText, 10);
-        if (!isNaN(currentValue)) {
-            savedNumbers.push(currentValue);
-            rerenderSavedNumbers();
-        }
+    if (count){
+        fetch('/number/save', {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (typeof data.numbers !== 'undefined') {
+                    rerenderSavedNumbers(data.numbers);
+                }
+            })
+            .catch(error => {
+                console.error('Error saving number:', error);
+            })
     }
 }
 
@@ -69,13 +91,19 @@ function createSavedNumber(value, index) {
 }
 
 function deleteSavedNumber(index){
-    if (index > -1 && index < savedNumbers.length) {
-        savedNumbers.splice(index, 1);
-    }
-    rerenderSavedNumbers()
+    fetch(`/number/delete/${index}`, {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (typeof data.numbers !== 'undefined') {
+                    rerenderSavedNumbers(data.numbers);
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting number:', error);
+            })
 }
 
-function rerenderSavedNumbers(){
+function rerenderSavedNumbers(savedNumbers){
     let numberList = document.getElementById('savedNumbers');
     if (numberList) {
         numberList.innerHTML = '';
@@ -83,4 +111,17 @@ function rerenderSavedNumbers(){
             numberList.appendChild(createSavedNumber(savedNumbers[i], i));
         }
     }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        incrementCounter,
+        decrementCounter,
+        clearCounter,
+        saveNumber,
+        createSavedNumber,
+        deleteSavedNumber,
+        rerenderSavedNumbers,
+        savedNumbers
+    };
 }
